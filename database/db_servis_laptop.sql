@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: localhost:3306
--- Generation Time: Dec 14, 2026 at 03:56 PM
+-- Generation Time: Dec 20, 2026 at 07:52 AM
 -- Server version: 8.0.30
 -- PHP Version: 8.5.11
 
@@ -73,11 +73,12 @@ CREATE TABLE `transaksi` (
   `id` int NOT NULL,
   `tanggal` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `id_pelanggan` int NOT NULL,
-  `id_user` int NOT NULL,
+  `id_user` int DEFAULT NULL,
   `merk_laptop` varchar(100) NOT NULL,
   `keluhan` text NOT NULL,
   `status_servis` varchar(20) NOT NULL DEFAULT 'Diterima',
-  `total` int NOT NULL DEFAULT '0'
+  `total` int NOT NULL DEFAULT '0',
+  `catatan_petugas` text
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 -- --------------------------------------------------------
@@ -91,8 +92,17 @@ CREATE TABLE `users` (
   `username` varchar(50) NOT NULL,
   `password` varchar(255) NOT NULL,
   `nama_lengkap` varchar(100) NOT NULL,
+  `role` varchar(20) NOT NULL DEFAULT 'petugas',
+  `id_pelanggan` int DEFAULT NULL,
   `created_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+--
+-- Dumping data for table `users`
+--
+
+INSERT INTO `users` (`id`, `username`, `password`, `nama_lengkap`, `role`, `id_pelanggan`, `created_at`) VALUES
+(2, 'petugas1', '$2y$12$tTwNCieZ.bQgEyhPIBZ5XueDKeSSdIVXGRF2d42yYlqRoT2tMdMnu', 'Petugas Satu', 'petugas', NULL, '2026-12-20 07:38:19');
 
 --
 -- Indexes for dumped tables
@@ -131,7 +141,8 @@ ALTER TABLE `transaksi`
 --
 ALTER TABLE `users`
   ADD PRIMARY KEY (`id`),
-  ADD UNIQUE KEY `username` (`username`);
+  ADD UNIQUE KEY `username` (`username`),
+  ADD UNIQUE KEY `id_pelanggan` (`id_pelanggan`);
 
 --
 -- AUTO_INCREMENT for dumped tables
@@ -165,7 +176,7 @@ ALTER TABLE `transaksi`
 -- AUTO_INCREMENT for table `users`
 --
 ALTER TABLE `users`
-  MODIFY `id` int NOT NULL AUTO_INCREMENT;
+  MODIFY `id` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
 -- Constraints for dumped tables
@@ -184,6 +195,12 @@ ALTER TABLE `detail_transaksi`
 ALTER TABLE `transaksi`
   ADD CONSTRAINT `fk_transaksi_pelanggan` FOREIGN KEY (`id_pelanggan`) REFERENCES `pelanggan` (`id`),
   ADD CONSTRAINT `fk_transaksi_user` FOREIGN KEY (`id_user`) REFERENCES `users` (`id`);
+
+--
+-- Constraints for table `users`
+--
+ALTER TABLE `users`
+  ADD CONSTRAINT `fk_users_pelanggan` FOREIGN KEY (`id_pelanggan`) REFERENCES `pelanggan` (`id`) ON DELETE CASCADE;
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
