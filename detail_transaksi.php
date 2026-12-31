@@ -44,6 +44,9 @@ mysqli_stmt_execute($stmt);
 
 $rincian = mysqli_stmt_get_result($stmt);
 $jml_item = mysqli_num_rows($rincian);
+
+// 3. Daftar item untuk dropdown tambah item
+$daftar_item = mysqli_query($koneksi, "SELECT id, nama_item, jenis, harga, stok FROM item_servis ORDER BY jenis ASC, nama_item ASC");
 ?>
 
 <!DOCTYPE html>
@@ -94,6 +97,24 @@ $jml_item = mysqli_num_rows($rincian);
         </tr>
     </table>
 
+<h3>Ubah Status Servis</h3>
+
+<form action="proses_status.php" method="post" class="kartu no-print">
+    <input type="hidden" name="id" value="<?php echo (int) $trx["id"]; ?>">
+
+    <label for="status_servis">Ubah status servis</label>
+    <select id="status_servis" name="status_servis">
+        <option value="Menunggu" <?php if ($trx["status_servis"] === "Menunggu") { echo "selected"; } ?>>Menunggu</option>
+        <option value="Diterima" <?php if ($trx["status_servis"] === "Diterima") { echo "selected"; } ?>>Diterima</option>
+        <option value="Diproses" <?php if ($trx["status_servis"] === "Diproses") { echo "selected"; } ?>>Diproses</option>
+        <option value="Selesai" <?php if ($trx["status_servis"] === "Selesai") { echo "selected"; } ?>>Selesai</option>
+        <option value="Diambil" <?php if ($trx["status_servis"] === "Diambil") { echo "selected"; } ?>>Diambil</option>
+        <option value="Dibatalkan" <?php if ($trx["status_servis"] === "Dibatalkan") { echo "selected"; } ?>>Dibatalkan</option>
+    </select>
+
+    <button type="submit">Simpan Status</button>
+</form>
+
     <h3>Rincian Item</h3>
 
     <?php if ($jml_item === 0) { ?>
@@ -137,6 +158,38 @@ $jml_item = mysqli_num_rows($rincian);
         </table>
 
     <?php } ?>
+
+<h3>Tambah Jasa / Sparepart</h3>
+
+<form action="proses_detail.php" method="post" class="form-validasi lebar">
+
+    <input type="hidden" name="id_transaksi"
+           value="<?php echo (int) $trx["id"]; ?>">
+
+    <label for="id_item">Item (Jasa / Sparepart)</label>
+    <select id="id_item" name="id_item" data-wajib="Item wajib dipilih.">
+        <option value="" data-harga="0" data-jenis="">-- Pilih Item --</option>
+
+        <?php while ($i = mysqli_fetch_assoc($daftar_item)) { ?>
+            <option value="<?php echo (int) $i["id"]; ?>"
+                data-harga="<?php echo (int) $i["harga"]; ?>"
+                data-jenis="<?php echo htmlspecialchars($i["jenis"]); ?>"
+                data-stok="<?php echo (int) $i["stok"]; ?>">
+                <?php echo htmlspecialchars($i["nama_item"]); ?>
+                (<?php echo htmlspecialchars($i["jenis"]); ?> - Rp <?php echo (int) $i["harga"]; ?>)
+            </option>
+        <?php } ?>
+    </select>
+
+    <span id="info_stok"></span>
+
+    <label for="jumlah">Jumlah</label>
+    <input type="number" id="jumlah" name="jumlah" value="1" style="width: 120px;" data-wajib="Jumlah wajib diisi." data-angka data-min="1" data-min-pesan="Jumlah tidak boleh nol.">
+
+    <p>Subtotal: <span class="estimasi" id="preview_subtotal">Rp 0</span></p>
+
+    <button type="submit">Tambah Item</button>
+</form>
 
     <script src="js/validasi.js"></script>
 </body>
