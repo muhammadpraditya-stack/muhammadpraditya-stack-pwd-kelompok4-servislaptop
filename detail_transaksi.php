@@ -122,6 +122,18 @@ $daftar_item = mysqli_query($koneksi, "SELECT id, nama_item, jenis, harga, stok 
     <button type="submit">Simpan Status</button>
 </form>
 
+<form action="proses_catatan.php" method="post" class="kartu no-print">
+    <input type="hidden" name="id" value="<?php echo (int) $trx["id"]; ?>">
+
+    <label for="catatan_petugas">Catatan untuk pelanggan</label>
+    <textarea id="catatan_petugas" name="catatan_petugas" rows="3"
+        maxlength="500"
+        placeholder="Contoh: menunggu sparepart datang, estimasi 2 hari"><?php echo htmlspecialchars($trx["catatan_petugas"] ?? ""); ?></textarea>
+
+    <button type="submit">Simpan Catatan</button>
+</form>
+
+
     <h3>Rincian Item</h3>
 
     <?php if ($jml_item === 0) { ?>
