@@ -97,6 +97,13 @@ $daftar_item = mysqli_query($koneksi, "SELECT id, nama_item, jenis, harga, stok 
         </tr>
     </table>
 
+    <?php if ($trx["status_servis"] === "Menunggu") { ?>
+        <form action="proses_terima.php" method="post" class="no-print">
+            <input type="hidden" name="id" value="<?php echo (int) $trx["id"]; ?>">
+            <button type="submit">Terima Pesanan</button>
+        </form>
+    <?php } ?>
+
 <h3>Ubah Status Servis</h3>
 
 <form action="proses_status.php" method="post" class="kartu no-print">
