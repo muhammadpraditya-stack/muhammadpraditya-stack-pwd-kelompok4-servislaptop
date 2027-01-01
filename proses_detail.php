@@ -1,0 +1,55 @@
+<?php
+// proses_detail.php - Proses tambah jasa / sparepart ke transaksi
+require_once "auth_petugas.php";
+require_once "koneksi.php";
+
+// 1. Ambil data dari form
+$id_transaksi = filter_input(INPUT_POST, "id_transaksi", FILTER_VALIDATE_INT);
+$id_item = filter_input(INPUT_POST, "id_item", FILTER_VALIDATE_INT);
+$jumlah = filter_input(INPUT_POST, "jumlah", FILTER_VALIDATE_INT);
+
+// 2. Validasi data
+if (
+    $id_transaksi === false || $id_transaksi === null || $id_transaksi < 1 ||
+    $id_item === false || $id_item === null || $id_item < 1 ||
+    $jumlah === false || $jumlah === null || $jumlah < 1
+) {
+    header("Location: data_transaksi.php?status=data_tidak_valid");
+    exit;
+}
+
+// 3. Ambil harga item dari database
+$sql = "SELECT harga FROM item_servis WHERE id = ?";
+$stmt = mysqli_prepare($koneksi, $sql);
+mysqli_stmt_bind_param($stmt, "i", $id_item);
+mysqli_stmt_execute($stmt);
+
+$item = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
+mysqli_stmt_close($stmt);
+
+if (!$item) {
+    header("Location: data_transaksi.php?status=item_tidak_ditemukan");
+    exit;
+}
+
+// 4. Hitung subtotal otomatis
+$harga = (int) $item["harga"];
+$subtotal = $harga * $jumlah;
+
+// 5. Simpan detail transaksi
+$sql = "INSERT INTO detail_transaksi
+        (id_transaksi, id_item, jumlah, harga_satuan, subtotal)
+        VALUES (?, ?, ?, ?, ?)";
+
+$stmt = mysqli_prepare($koneksi, $sql);
+mysqli_stmt_bind_param( $stmt, "iiiii", $id_transaksi, $id_item, $jumlah, $harga, $subtotal);
+
+if (mysqli_stmt_execute($stmt)) {
+    mysqli_stmt_close($stmt);
+    header("Location: detail_transaksi.php?id=" . $id_transaksi . "&status=item_ditambahkan");
+    exit;
+}
+
+mysqli_stmt_close($stmt);
+header("Location: detail_transaksi.php?id=" . $id_transaksi . "&status=gagal_tambah_item");
+exit;
