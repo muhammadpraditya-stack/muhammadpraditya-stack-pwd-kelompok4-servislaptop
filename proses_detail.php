@@ -46,6 +46,18 @@ mysqli_stmt_bind_param( $stmt, "iiiii", $id_transaksi, $id_item, $jumlah, $harga
 
 if (mysqli_stmt_execute($stmt)) {
     mysqli_stmt_close($stmt);
+
+    // 6. Hitung total transaksi
+    $sql = "UPDATE transaksi SET total = "
+         . "(SELECT COALESCE(SUM(subtotal), 0) FROM detail_transaksi "
+         . "WHERE id_transaksi = ?) "
+         . "WHERE id = ?";
+
+    $stmt = mysqli_prepare($koneksi, $sql);
+    mysqli_stmt_bind_param($stmt, "ii", $id_transaksi, $id_transaksi);
+    mysqli_stmt_execute($stmt);
+    mysqli_stmt_close($stmt);
+    
     header("Location: detail_transaksi.php?id=" . $id_transaksi . "&status=item_ditambahkan");
     exit;
 }
