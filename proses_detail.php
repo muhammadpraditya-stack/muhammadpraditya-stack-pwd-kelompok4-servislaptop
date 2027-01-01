@@ -18,7 +18,26 @@ if (
     exit;
 }
 
-// 3. Ambil harga item dari database
+// 3. Periksa status transaksi
+$sql = "SELECT status_servis FROM transaksi WHERE id = ?";
+$stmt = mysqli_prepare($koneksi, $sql);
+mysqli_stmt_bind_param($stmt, "i", $id_transaksi);
+mysqli_stmt_execute($stmt);
+
+$transaksi = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
+mysqli_stmt_close($stmt);
+
+if (!$transaksi) {
+    header("Location: data_transaksi.php?status=transaksi_tidak_ditemukan");
+    exit;
+}
+
+if ($transaksi["status_servis"] === "Diambil" || $transaksi["status_servis"] === "Dibatalkan") {
+    header("Location: detail_transaksi.php?id=" . $id_transaksi . "&status=terkunci");
+    exit;
+}
+
+// 4. Ambil harga item dari database
 $sql = "SELECT harga, jenis, stok FROM item_servis WHERE id = ?";
 $stmt = mysqli_prepare($koneksi, $sql);
 mysqli_stmt_bind_param($stmt, "i", $id_item);
@@ -37,12 +56,12 @@ if ($item["jenis"] === "Sparepart" && (int) $item["stok"] < $jumlah) {
     exit;
 }
 
-// 4. Hitung subtotal otomatis
+// 5. Hitung subtotal otomatis
 $harga = (int) $item["harga"];
 $subtotal = $harga * $jumlah;
 $jenis = $item["jenis"];
 
-// 5. Simpan detail transaksi
+// 6. Simpan detail transaksi
 $sql = "INSERT INTO detail_transaksi
         (id_transaksi, id_item, jumlah, harga_satuan, subtotal)
         VALUES (?, ?, ?, ?, ?)";
@@ -53,7 +72,7 @@ mysqli_stmt_bind_param( $stmt, "iiiii", $id_transaksi, $id_item, $jumlah, $harga
 if (mysqli_stmt_execute($stmt)) {
     mysqli_stmt_close($stmt);
 
-    // 6. Hitung total transaksi
+    // 7. Hitung total transaksi
     $sql = "UPDATE transaksi SET total = "
          . "(SELECT COALESCE(SUM(subtotal), 0) FROM detail_transaksi "
          . "WHERE id_transaksi = ?) "
@@ -64,14 +83,14 @@ if (mysqli_stmt_execute($stmt)) {
     mysqli_stmt_execute($stmt);
     mysqli_stmt_close($stmt);
 
-    // 7. Kurangi stok jika item merupakan sparepart
-if ($jenis === "Sparepart") {
-    $sql = "UPDATE item_servis SET stok = stok - ? WHERE id = ?";
-    $stmt = mysqli_prepare($koneksi, $sql);
-    mysqli_stmt_bind_param($stmt, "ii", $jumlah, $id_item);
-    mysqli_stmt_execute($stmt);
-    mysqli_stmt_close($stmt);
-}
+    // 8. Kurangi stok jika item merupakan sparepart
+    if ($jenis === "Sparepart") {
+        $sql = "UPDATE item_servis SET stok = stok - ? WHERE id = ?";
+        $stmt = mysqli_prepare($koneksi, $sql);
+        mysqli_stmt_bind_param($stmt, "ii", $jumlah, $id_item);
+        mysqli_stmt_execute($stmt);
+        mysqli_stmt_close($stmt);
+    }
     
     header("Location: detail_transaksi.php?id=" . $id_transaksi . "&status=item_ditambahkan");
     exit;

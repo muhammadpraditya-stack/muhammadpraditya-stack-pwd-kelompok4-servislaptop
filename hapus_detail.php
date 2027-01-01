@@ -49,6 +49,11 @@ if (!$detail) {
     exit;
 }
 
+if ($detail["status_servis"] === "Diambil" || $detail["status_servis"] === "Dibatalkan") {
+    header("Location: detail_transaksi.php?id=" . $id_trx . "&status=terkunci");
+    exit;
+}
+
 // 6. Hapus detail
 $stmt = mysqli_prepare($koneksi, "DELETE FROM detail_transaksi WHERE id = ?");
 mysqli_stmt_bind_param($stmt, "i", $id_detail);
@@ -58,6 +63,16 @@ mysqli_stmt_close($stmt);
 if (!$berhasil) {
     header("Location: detail_transaksi.php?id=" . $id_trx . "&status=gagal");
     exit;
+}
+
+if ($detail["jenis"] === "Sparepart") {
+    $id_itm = (int) $detail["id_item"];
+    $jumlah = (int) $detail["jumlah"];
+
+    $stmt = mysqli_prepare($koneksi, "UPDATE item_servis SET stok = stok + ? WHERE id = ?");
+    mysqli_stmt_bind_param($stmt, "ii", $jumlah, $id_itm);
+    mysqli_stmt_execute($stmt);
+    mysqli_stmt_close($stmt);
 }
 
 // 7. Hitung ulang total transaksi
